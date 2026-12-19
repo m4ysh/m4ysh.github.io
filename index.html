@@ -202,17 +202,19 @@
         // every visit opens on a different ten: all the photographs are shuffled, and the first ten take the frames
         var ALL = PICTURES.map(function (p) { return [p[0], p[1]]; }).concat(EXTRA);
         for (var i = ALL.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, tmp = ALL[i]; ALL[i] = ALL[j]; ALL[j] = tmp; }
-        var tiles = [], ratio = {};
-        ALL.slice(PICTURES.length).forEach(function (p) { var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; }; im.src = p[0]; });
+        // each photograph exists twice: a small copy for the sheet, and the full one, fetched only when you open it.
+        // their shapes are written down here, so nothing has to be downloaded just to measure it.
+        var tiles = [], ratio = {"assets/photos/01.jpg": 0.75, "assets/photos/02.jpg": 1.0, "assets/photos/04.jpg": 0.75, "assets/photos/05.jpg": 1.333, "assets/photos/06.jpg": 1.643, "assets/photos/07.jpg": 1.333, "assets/photos/08.jpg": 0.75, "assets/photos/09.jpg": 1.668, "assets/photos/12.jpg": 0.75, "assets/photos/13.jpg": 1.333, "assets/photos/14.jpg": 1.778, "assets/photos/15.jpg": 1.778, "assets/photos/16.jpg": 1.778, "assets/photos/17.jpg": 1.778, "assets/photos/18.jpg": 1.778, "assets/photos/19.jpg": 0.75, "assets/photos/20.jpg": 1.778, "assets/photos/21.jpg": 1.778, "assets/photos/22.jpg": 1.778, "assets/photos/23.jpg": 0.562, "assets/photos/24.jpg": 1.778, "assets/photos/25.jpg": 1.778, "assets/photos/26.jpg": 1.778};
+        var small = function (src) { return src.replace("photos/", "photos/s/"); };
         PICTURES.forEach(function (slot, i) {
           var p = ALL[i];
           var t = document.createElement("div");
           t.setAttribute("role", "img"); t.setAttribute("aria-label", p[1]); t.style.gridArea = slot[2];
           var front = document.createElement("i"), back = document.createElement("i");
-          front.style.backgroundImage = 'url("' + p[0] + '")'; front.style.opacity = 1;
+          front.style.backgroundImage = 'url("' + small(p[0]) + '")'; front.style.opacity = 1;
           t.appendChild(back); t.appendChild(front); t._top = front; t._under = back;
           t.tabIndex = 0;
-          var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; if (t._p === p) t.dataset.r = ratio[p[0]]; }; im.src = p[0];
+          t.dataset.r = ratio[p[0]];
           t._p = p; tiles.push(t);
           t.addEventListener("click", function (e) { e.stopPropagation(); grow(t); });
           t.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); grow(t); } });
@@ -227,7 +229,7 @@
           var W = sheet.clientWidth, H = sheet.clientHeight, r = +t.dataset.r || t.offsetWidth / t.offsetHeight, w = Math.min(W, H * r), h = w / r;
           big = document.createElement("div"); big.className = "big"; from = t;
           big.setAttribute("role", "img"); big.setAttribute("aria-label", t.getAttribute("aria-label"));
-          big.style.backgroundImage = 'url("' + t._p[0] + '")';
+          big.style.backgroundImage = 'url("' + t._p[0] + '"), url("' + small(t._p[0]) + '")'; // the small copy shows at once; the full one sharpens it when it arrives
           put(big, rectOf(t)); sheet.appendChild(big);
           big.addEventListener("click", function (e) { e.stopPropagation(); shrink(); });
           big.offsetWidth; // let it take its starting place before it moves
@@ -253,12 +255,12 @@
         function fadeTo(t, p) {
           t._busy = true;
           var incoming = t._under, outgoing = t._top, im = new Image();
-          im.src = p[0];
+          im.src = small(p[0]);
           var started = false;
           function begin() {
             if (started) return; started = true;
             incoming.classList.remove("flow"); incoming.style.opacity = 0; incoming.style.zIndex = 2; outgoing.style.zIndex = 1;
-            incoming.style.backgroundImage = 'url("' + p[0] + '")';
+            incoming.style.backgroundImage = 'url("' + small(p[0]) + '")';
             incoming.offsetWidth; // it takes its hidden place first, so the rise always plays from nothing
             setTimeout(function () {
               incoming.classList.add("flow"); incoming.style.opacity = 1;
@@ -274,6 +276,10 @@
           (im.decode ? im.decode() : Promise.resolve()).then(begin, begin);
           setTimeout(begin, 1500);
         }
+        addEventListener("load", function () {
+          var rest = ALL.slice(PICTURES.length).map(function (p) { return small(p[0]); });
+          (function next() { if (!rest.length) return; var im = new Image(); im.onload = im.onerror = function () { setTimeout(next, 250); }; im.src = rest.shift(); })();
+        });
         if (!still) setInterval(function () {
           if (document.hidden || big) return;
           var free = tiles.filter(function (t) { return !t._busy && !t.matches(":hover"); });
