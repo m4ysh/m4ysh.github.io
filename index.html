@@ -259,7 +259,7 @@
         addEventListener("resize", function () { if (big) { big.remove(); big = null; sheet.classList.remove("open"); } });
 
         /* ── the photographs change places ───────────────────
-           Every few seconds one frame fades to a different photograph. With more photographs than frames,
+           The sheet never rests: a new frame starts fading to a different photograph every second or so, while the earlier fades are still under way. With more photographs than frames,
            ones that are not showing come in; otherwise two frames trade. Nothing changes under your pointer
            or while a photograph is open. */
         // the new photograph is fully loaded first, then rises slowly over the old one, which stays solid underneath
@@ -300,11 +300,10 @@
           var spare = ALL.filter(function (p) { return showing.indexOf(p) < 0; });
           var pick = function (list) { return list.splice((Math.random() * list.length) | 0, 1)[0]; };
           if (spare.length) {
-            // two or three frames change together, each a beat after the last
-            var n = Math.min(2 + ((Math.random() * 2) | 0), free.length, spare.length);
-            for (var k = 0; k < n; k++) (function (t, p, wait) { t._busy = true; setTimeout(function () { fadeTo(t, p); }, wait); })(pick(free), pick(spare), k * 450);
+            // a new fade begins before the last has finished, so something on the sheet is always changing
+            fadeTo(pick(free), pick(spare));
           } else { var a = pick(free), b = pick(free), pa = a._p, pb = b._p; fadeTo(a, pb); setTimeout(function () { fadeTo(b, pa); }, 450); }
-        }, 3000);
+        }, 1250);
 
         ["contextmenu", "dragstart", "selectstart"].forEach(function (ev) { sheet.addEventListener(ev, function (e) { e.preventDefault(); }); });
 
