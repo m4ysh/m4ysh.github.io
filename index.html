@@ -54,16 +54,10 @@
       .live { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; color: var(--soft); font-feature-settings: "lnum"; transition: opacity 2s; }
       .live svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
       .live:empty { opacity: 0; }
-      /* the only colour on the page is a pool of soft light behind the flower, as if the sun sat low behind it */
-      .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; --at: calc((50vw - 300px) / 2) 50%; --size: min(74vh, 660px);
-        background: radial-gradient(circle var(--size) at var(--at), color-mix(in srgb, var(--tint) calc(var(--glow) * 1), transparent) 0%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.86), transparent) 14%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.66), transparent) 28%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.45), transparent) 43%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.27), transparent) 58%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.13), transparent) 72%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.045), transparent) 86%, transparent 100%); }
-      /* a very faint grain over the light, so the soft fade never shows as rings or steps */
-      .sky::after { content: ""; position: absolute; inset: 0; opacity: 0.07; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.1 -.1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
-        -webkit-mask-image: radial-gradient(circle var(--size) at var(--at), #000 0%, #000 55%, transparent 100%); mask-image: radial-gradient(circle var(--size) at var(--at), #000 0%, #000 55%, transparent 100%); }
-      [data-theme="dark"] .sky::after { opacity: 0.1; }
 
-      /* the air: the dandelion and its seeds live here, behind the words */
-      .air { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+      /* one layer holds the flower and the soft light behind it. It carries the page colour itself, so the page, the light
+         and the browser's own bars are all the same colour and nothing shows as a block or a strip. */
+      .air { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; background-color: var(--bg); }
 
       .page { position: relative; z-index: 1; width: min(100% - 48px, 600px); margin: 0 auto; padding: 30px 0 80px; }
       /* the wind reading stays put in the bottom left corner of the window, by the foot of the flower */
@@ -115,8 +109,6 @@
       /* phones and narrow windows: the flower is not parked at the foot of the page. It stands behind everything,
          faint, at the lower left of the screen, and stays there while the page scrolls over it; its seeds drift across the words. */
       @media (max-width: 1099px) {
-        .air { opacity: 0.5; }
-        .sky { --at: 24% 78%; --size: 36vh; }
         .page { padding-bottom: 44vh; }
         footer { position: relative; left: auto; right: auto; width: min(100% - 48px, 600px); margin: -58px auto 0; padding: 0 0 26px; font-size: 15.5px; }
       }
@@ -124,7 +116,6 @@
     </style>
   </head>
   <body>
-    <div class="sky" aria-hidden="true"></div>
 
     <div class="page">
       <header class="in" style="--i: 0">
@@ -177,6 +168,7 @@
           var next = root.dataset.theme === "dark" ? "light" : "dark";
           var apply = function () {
             root.dataset.theme = next; ink = null;
+            if (still) setTimeout(function () { draw(t, 0); }, 0);
             var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
             if (c) c.content = next === "dark" ? "#0d1017" : "#fbfaf5";
             if (k) k.content = next;
@@ -325,7 +317,7 @@
         }
         readWind(); setInterval(readWind, 15 * 60 * 1000);
         var cv = document.querySelector(".air"), ctx = cv.getContext("2d");
-        var W = 0, H = 0, R = 110, ax = 0, ay = 0, bx = 0, inFlow = false, ink = null, paper = "#fbfaf5";
+        var W = 0, H = 0, R = 110, ax = 0, ay = 0, bx = 0, inFlow = false, ink = null, paper = "#fbfaf5", narrow = false, glow = null, glowR = 0;
         var N = 150, seeds = [], air = [], lean = 0, leanV = 0, nod = 0, nodV = 0, calm = 4;
         var rnd = function (a, b) { return a + Math.random() * (b - a); };
         for (var i = 0; i < N; i++) {
@@ -339,6 +331,7 @@
           cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           inFlow = getComputedStyle(cv).position !== "fixed";
+          narrow = W < 1100; glow = null;
           if (W < 1100) { R = Math.max(64, Math.min(104, W * 0.2)); ax = Math.max(R * 1.25, W * 0.24); ay = H * 0.78; bx = ax - 14; } // narrow: lower left of the screen
           else { var gutter = (W - 600) / 2; R = Math.min(128, gutter * 0.36); ax = gutter * 0.5; ay = H * 0.5; bx = ax - 22; }
         }
@@ -353,8 +346,27 @@
           var ey = Math.cos(d.x * 0.012 - t * 0.19 + d.ph * 1.7) * Math.sin(d.y * 0.009 + t * 0.13 + d.ph);
           return [Math.cos(h) * sp + ex * 20, Math.sin(h) * sp + ey * 20 + d.float];
         }
+        // the pool of light behind the flower: the hour's colour at the centre, thinning to nothing, built once as a picture.
+        // Each pixel is nudged by a hair of noise before it is rounded, which is what keeps so faint a fade free of rings.
+        function makeGlow() {
+          var dark = root.dataset.theme === "dark";
+          var raw = getComputedStyle(root).getPropertyValue("--tint").trim(), m = raw.match(/^#(..)(..)(..)$/), n = raw.match(/(\d+)\D+(\d+)\D+(\d+)/);
+          var rgb = m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : n ? [+n[1], +n[2], +n[3]] : dark ? [38, 64, 95] : [196, 220, 248];
+          glowR = narrow ? H * 0.4 : Math.min(H * 0.78, 680);
+          var peak = dark ? 0.62 : 0.5, px = Math.max(64, Math.min(520, Math.round(glowR))), d = px * 2;
+          var c2 = document.createElement("canvas"); c2.width = c2.height = d;
+          var g2 = c2.getContext("2d"), img = g2.createImageData(d, d), data = img.data;
+          for (var y = 0; y < d; y++) for (var x = 0; x < d; x++) {
+            var u = Math.hypot(x - px + 0.5, y - px + 0.5) / px, i = (y * d + x) * 4;
+            if (u >= 1) continue;
+            var a = peak * Math.pow(0.5 + 0.5 * Math.cos(Math.PI * u), 1.3) * 255 + (Math.random() - 0.5) * 1.6;
+            data[i] = rgb[0]; data[i + 1] = rgb[1]; data[i + 2] = rgb[2]; data[i + 3] = a < 0 ? 0 : a > 255 ? 255 : a;
+          }
+          g2.putImageData(img, 0, 0);
+          glow = c2;
+        }
         function colour() {
-          if (!ink) { paper = getComputedStyle(root).getPropertyValue("--bg").trim() || paper; var c = getComputedStyle(root).getPropertyValue("--ink").trim(), m = c.match(/^#(..)(..)(..)$/); ink = m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)].join(",") : "17,26,46"; }
+          if (!ink) { glow = null; paper = getComputedStyle(root).getPropertyValue("--bg").trim() || paper; var c = getComputedStyle(root).getPropertyValue("--ink").trim(), m = c.match(/^#(..)(..)(..)$/); ink = m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)].join(",") : "17,26,46"; }
           return ink;
         }
         // one seed: a hair-fine stalk from the seed itself out to a parachute of fine curved hairs
@@ -371,7 +383,11 @@
           ctx.stroke();
         }
         function draw(t, dt) {
+          ctx.globalAlpha = 1;
           ctx.clearRect(0, 0, W, H);
+          colour(); if (!glow) makeGlow();
+          ctx.drawImage(glow, ax - glowR, ay - glowR, glowR * 2, glowR * 2);
+          if (narrow) ctx.globalAlpha = 0.5; // on a phone the flower stands behind the words, so it is drawn fainter
           var g = gust(t, ax), hd = heading(t), c = colour();
           var wxn = Math.cos(hd), wyn = Math.sin(hd);
 
@@ -492,6 +508,9 @@
           requestAnimationFrame(frame);
         }
         size();
+        // the light takes the hour's colour, which is set a moment after this script and then drifts through the day
+        function relight() { glow = null; if (still) draw(t, 0); }
+        setTimeout(relight, 600); setInterval(relight, 5 * 60 * 1000);
         // begin with a few seeds already on the air, at different distances, so the page never opens on an empty sky
         if (!still) for (var k = 0; k < 5; k++) {
           var z0 = rnd(-0.4, 1), sc0 = 1 + z0 * 0.45;
