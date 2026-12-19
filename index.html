@@ -88,7 +88,8 @@
       .sheet { position: relative; }
       .sheet div { cursor: zoom-in; }
       .sheet > div:not(.big) { position: relative; overflow: hidden; }
-      .sheet i { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity 1.9s var(--ease); }
+      .sheet i { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; will-change: opacity; }
+      .sheet i.flow { transition: opacity 3.4s cubic-bezier(0.37, 0, 0.63, 1); }
       .sheet .snake { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); z-index: 1; pointer-events: none; transition: opacity 0.5s var(--ease); }
       .sheet.open .snake { opacity: 0; }
       .sheet .big { position: absolute; z-index: 2; opacity: 1 !important; cursor: zoom-out; transition: left 0.8s var(--ease), top 0.8s var(--ease), width 0.8s var(--ease), height 0.8s var(--ease); }
@@ -177,7 +178,9 @@
         PICTURES.forEach(function (p) {
           var t = document.createElement("div");
           t.setAttribute("role", "img"); t.setAttribute("aria-label", p[1]); t.style.gridArea = p[2];
-          t.style.backgroundImage = 'url("' + p[0] + '")';
+          var front = document.createElement("i"), back = document.createElement("i");
+          front.style.backgroundImage = 'url("' + p[0] + '")'; front.style.opacity = 1;
+          t.appendChild(back); t.appendChild(front); t._top = front; t._under = back;
           t.tabIndex = 0;
           var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; if (t._p === p) t.dataset.r = ratio[p[0]]; }; im.src = p[0];
           t._p = p; tiles.push(t);
@@ -219,24 +222,42 @@
           // ["assets/photos/14.jpg", "What the photograph shows"],
         ];
         EXTRA.forEach(function (p) { var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; }; im.src = p[0]; });
+        // the new photograph is fully loaded first, then rises slowly over the old one, which stays solid underneath
+        // until it is completely covered. So there is never a blink, a gap, or a moment where the paper shows through.
         function fadeTo(t, p) {
-          var layer = document.createElement("i");
-          layer.style.backgroundImage = 'url("' + p[0] + '")'; t.appendChild(layer);
-          layer.offsetWidth; layer.style.opacity = 1;
-          t._p = p; t.setAttribute("aria-label", p[1]);
-          if (ratio[p[0]]) t.dataset.r = ratio[p[0]]; else delete t.dataset.r;
-          setTimeout(function () { t.style.backgroundImage = layer.style.backgroundImage; layer.remove(); }, 2100);
+          t._busy = true;
+          var incoming = t._under, outgoing = t._top, im = new Image();
+          im.src = p[0];
+          var started = false;
+          function begin() {
+            if (started) return; started = true;
+            incoming.classList.remove("flow"); incoming.style.opacity = 0; incoming.style.zIndex = 2; outgoing.style.zIndex = 1;
+            incoming.style.backgroundImage = 'url("' + p[0] + '")';
+            incoming.offsetWidth; // it takes its hidden place first, so the rise always plays from nothing
+            setTimeout(function () {
+              incoming.classList.add("flow"); incoming.style.opacity = 1;
+              t._p = p; t.setAttribute("aria-label", p[1]);
+              if (ratio[p[0]]) t.dataset.r = ratio[p[0]]; else delete t.dataset.r;
+              setTimeout(function () {
+                outgoing.classList.remove("flow"); outgoing.style.opacity = 0;
+                t._top = incoming; t._under = outgoing; t._busy = false;
+              }, 3700);
+            }, 40);
+          }
+          // wait for the photograph to be ready to paint, but never wait long
+          (im.decode ? im.decode() : Promise.resolve()).then(begin, begin);
+          setTimeout(begin, 1500);
         }
         if (!still) setInterval(function () {
           if (document.hidden || big) return;
-          var free = tiles.filter(function (t) { return !t.matches(":hover") && !t.querySelector("i"); });
+          var free = tiles.filter(function (t) { return !t._busy && !t.matches(":hover"); });
           if (free.length < 2) return;
           var a = free.splice((Math.random() * free.length) | 0, 1)[0];
           var showing = tiles.map(function (t) { return t._p; });
           var spare = PICTURES.concat(EXTRA).filter(function (p) { return showing.indexOf(p) < 0; });
           if (spare.length) fadeTo(a, spare[(Math.random() * spare.length) | 0]);
-          else { var b = free[(Math.random() * free.length) | 0], pa = a._p; fadeTo(a, b._p); fadeTo(b, pa); }
-        }, 4200);
+          else { var b = free[(Math.random() * free.length) | 0], pa = a._p, pb = b._p; fadeTo(a, pb); setTimeout(function () { fadeTo(b, pa); }, 1100); }
+        }, 6000);
 
         /* ── the snake ───────────────────────────────────────
            A small snake lives in the gaps between the photographs. It plays the old game by itself:
