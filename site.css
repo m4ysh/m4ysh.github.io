@@ -1,13 +1,13 @@
 /* Shared by every page except the home page, which carries its own copy of these basics.
    A quiet page: a serif name, plain words, nothing that moves unless you ask it to. */
 :root {
-  --bg: #fbfaf5; --ink: #111a2e; --text: #2c3549; --soft: #687083; --line: rgba(17, 26, 46, 0.26); --wash: rgba(17, 26, 46, 0.05); --tint: var(--tint-light, #c4dcf8);
+  --bg: #fbfaf5; --ink: #111a2e; --text: #2c3549; --soft: #687083; --line: rgba(17, 26, 46, 0.26); --wash: rgba(17, 26, 46, 0.05);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
   --sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, monospace;
 }
-[data-theme="dark"] { --bg: #0d1017; --ink: #ecead9; --text: #b9bdc7; --soft: #7b8292; --line: rgba(236, 234, 217, 0.22); --wash: rgba(236, 234, 217, 0.06); --tint: var(--tint-dark, #26405f); }
+[data-theme="dark"] { --bg: #0d1017; --ink: #ecead9; --text: #b9bdc7; --soft: #7b8292; --line: rgba(236, 234, 217, 0.22); --wash: rgba(236, 234, 217, 0.06); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--bg); color-scheme: light; -webkit-text-size-adjust: 100%; }
@@ -19,8 +19,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :focus { outline: none; }
 :focus-visible { outline: 1.5px solid var(--soft); outline-offset: 5px; border-radius: 3px; }
 
-/* inner pages are plain paper: the light belongs to the flower on the home page */
-.sky { display: none; }
 
 .page { position: relative; z-index: 1; width: min(100% - 48px, 600px); margin: 0 auto; padding: 40px 0 120px; }
 header.top { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
@@ -100,7 +98,7 @@ td:first-child { color: var(--ink); }
   .job > p:first-child { flex-direction: column; gap: 0; }
 }
 @media print {
-  .sky, nav, .back { display: none; }
+  nav, .back { display: none; }
   .page { width: auto; padding: 0; animation: none; }
   body { font-size: 11pt; color: #000; }
   main { margin-top: 24px; }
