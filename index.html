@@ -6,14 +6,20 @@
     <meta name="robots" content="noimageindex, noarchive" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Mayank Sharma builds reinforcement learning environments and evals. Now at Plato." />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbfaf5" />
     <title>Mayank Sharma</title>
     <script>
       // set the theme before first paint: a saved choice, else the system setting
       (function () {
         var t = null;
         try { t = localStorage.getItem("theme"); } catch (e) {}
-        document.documentElement.dataset.theme = t || "light";
+        var th = t || "light";
+        document.documentElement.dataset.theme = th;
+        // the browser's own bars (status bar, toolbar, the area behind a pull) take the page's colour, so no odd strips show
+        var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
+        if (c) c.content = th === "dark" ? "#0d1017" : "#fbfaf5";
+        if (k) k.content = th;
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,6 +50,7 @@
 
       /* the intro is set in Google Sans; the name, nav and footer stay in Garamond */
       .page > p { font: 400 17px/1.7 "Google Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+      .copy { margin: 0; color: var(--soft); white-space: nowrap; }
       .live { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; color: var(--soft); font-feature-settings: "lnum"; transition: opacity 2s; }
       .live svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
       .live:empty { opacity: 0; }
@@ -56,8 +63,8 @@
 
       .page { position: relative; z-index: 1; width: min(100% - 48px, 600px); margin: 0 auto; padding: 30px 0 80px; }
       /* the wind reading stays put in the bottom left corner of the window, by the foot of the flower */
-      footer { position: fixed; z-index: 1; left: 28px; bottom: 0; padding: 0 0 22px;
-        display: flex; justify-content: flex-start; align-items: baseline; gap: 24px; font-size: 17px; }
+      footer { position: fixed; z-index: 1; left: 28px; right: 28px; bottom: 0; padding: 0 0 22px; pointer-events: none;
+        display: flex; justify-content: space-between; align-items: baseline; gap: 24px; font-size: 17px; }
       /* on a desktop window the whole page fits on one screen, so nothing scrolls: the photographs give up height first */
       @media (min-width: 1100px) and (min-height: 700px) { html, body { height: 100%; overflow: hidden; } }
       header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
@@ -105,9 +112,9 @@
          faint, at the lower left of the screen, and stays there while the page scrolls over it; its seeds drift across the words. */
       @media (max-width: 1099px) {
         .air { opacity: 0.5; }
-        .sky { background: radial-gradient(circle 44vh at 24% 72%, color-mix(in srgb, var(--tint) 62%, transparent), transparent); }
+        .sky { background: radial-gradient(circle 30vh at 24% 66%, color-mix(in srgb, var(--tint) 62%, transparent), transparent); }
         .page { padding-bottom: 44vh; }
-        footer { position: absolute; left: auto; right: 24px; bottom: auto; padding: 0; margin-top: -40px; }
+        footer { position: relative; left: auto; right: auto; width: min(100% - 48px, 600px); margin: -58px auto 0; padding: 0 0 26px; font-size: 15.5px; }
       }
       @media (max-width: 420px) { nav { gap: 18px; } }
     </style>
@@ -143,7 +150,7 @@
     </div>
 
     <canvas class="air" aria-hidden="true"></canvas>
-    <footer><p class="live" aria-live="off"></p></footer>
+    <footer><p class="live" aria-live="off"></p><p class="copy">© 2026 Mayank Sharma</p></footer>
 
     <script>
       (function () {
@@ -164,7 +171,12 @@
 
         document.querySelector(".theme").addEventListener("click", function () {
           var next = root.dataset.theme === "dark" ? "light" : "dark";
-          var apply = function () { root.dataset.theme = next; ink = null; };
+          var apply = function () {
+            root.dataset.theme = next; ink = null;
+            var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
+            if (c) c.content = next === "dark" ? "#0d1017" : "#fbfaf5";
+            if (k) k.content = next;
+          };
           if (document.startViewTransition && !still) document.startViewTransition(apply); else apply();
           try { localStorage.setItem("theme", next); } catch (e) {}
         });

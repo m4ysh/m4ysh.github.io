@@ -85,6 +85,7 @@ td:first-child { color: var(--ink); }
   .cv .k { grid-column: 1 / -1; margin-top: 14px; }
   .cv .k:empty, .cv .gap { display: none; }
 }
+.copy { margin-top: 80px; font-size: 16px; color: var(--soft); }
 .back { display: inline-block; margin-top: 56px; font-size: 18px; color: var(--soft); text-decoration: none !important; transition: color 0.4s var(--ease); }
 .back:hover { color: var(--ink); }
 

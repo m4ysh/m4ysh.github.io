@@ -4,7 +4,12 @@
   if (!btn) return;
   btn.addEventListener("click", function () {
     var next = root.dataset.theme === "dark" ? "light" : "dark";
-    var apply = function () { root.dataset.theme = next; };
+    var apply = function () {
+      root.dataset.theme = next;
+      var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
+      if (c) c.content = next === "dark" ? "#0d1017" : "#fbfaf5";
+      if (k) k.content = next;
+    };
     if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply);
     else apply();
     try { localStorage.setItem("theme", next); } catch (e) {}

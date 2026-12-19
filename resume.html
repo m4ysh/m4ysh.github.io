@@ -6,13 +6,19 @@
     <meta name="robots" content="noimageindex, noarchive" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Mayank Sharma. RL environments, evals and infra." />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbfaf5" />
     <title>Resume, Mayank Sharma</title>
     <script>
       (function () {
         var t = null;
         try { t = localStorage.getItem("theme"); } catch (e) {}
-        document.documentElement.dataset.theme = t || "light";
+        var th = t || "light";
+        document.documentElement.dataset.theme = th;
+        // the browser's own bars (status bar, toolbar, the area behind a pull) take the page's colour, so no odd strips show
+        var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
+        if (c) c.content = th === "dark" ? "#0d1017" : "#fbfaf5";
+        if (k) k.content = th;
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,6 +79,7 @@
           <p class="y">2023 to now</p>
         </div>
       </main>
+      <p class="copy">© 2026 Mayank Sharma</p>
     </div>
     <script src="site.js"></script>
   </body>
