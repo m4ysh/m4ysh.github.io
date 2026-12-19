@@ -30,3 +30,6 @@ build/
 .opencode/
 # PP Editorial New: free licence is personal use only, not for a public website. Do not publish these files.
 assets/fonts/pp-editorial-new/
+# raw photos dropped in for processing; the web copies live in assets/photos
+src/*.JPG
+src/*.jpg

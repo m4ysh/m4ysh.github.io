@@ -219,7 +219,19 @@
            ones that are not showing come in; otherwise two frames trade. Nothing changes under your pointer
            or while a photograph is open. Add more to EXTRA and they join the rotation. */
         var EXTRA = [
-          // ["assets/photos/14.jpg", "What the photograph shows"],
+          ["assets/photos/14.jpg", "Old brick buildings behind clipped hedges"],
+          ["assets/photos/15.jpg", "A walkway under flowering trees"],
+          ["assets/photos/16.jpg", "An airport hall with a large sculpted head"],
+          ["assets/photos/17.jpg", "A round convention hall across the lawns"],
+          ["assets/photos/18.jpg", "A lobby with bronze horses on the wall"],
+          ["assets/photos/19.jpg", "Flags of many countries beside a fountain"],
+          ["assets/photos/20.jpg", "An auditorium with red seats during a talk"],
+          ["assets/photos/21.jpg", "A dancing Shiva statue against the setting sun"],
+          ["assets/photos/22.jpg", "An office building behind a palm tree"],
+          ["assets/photos/23.jpg", "A quantum computer on display"],
+          ["assets/photos/24.jpg", "A long moving walkway in a quiet corridor"],
+          ["assets/photos/25.jpg", "A glass office with a large letter G outside"],
+          ["assets/photos/26.jpg", "A full lecture hall seen from the back"]
         ];
         EXTRA.forEach(function (p) { var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; }; im.src = p[0]; });
         // the new photograph is fully loaded first, then rises slowly over the old one, which stays solid underneath
@@ -257,7 +269,7 @@
           var spare = PICTURES.concat(EXTRA).filter(function (p) { return showing.indexOf(p) < 0; });
           if (spare.length) fadeTo(a, spare[(Math.random() * spare.length) | 0]);
           else { var b = free[(Math.random() * free.length) | 0], pa = a._p, pb = b._p; fadeTo(a, pb); setTimeout(function () { fadeTo(b, pa); }, 1100); }
-        }, 6000);
+        }, 3000);
 
         /* ── the snake ───────────────────────────────────────
            A small snake lives in the gaps between the photographs. It plays the old game by itself:
