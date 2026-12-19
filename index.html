@@ -101,12 +101,13 @@
         ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.6s; }
       }
       /* on a narrow screen the dandelion stands at the foot of the page instead of beside it */
+      /* phones and narrow windows: the flower is not parked at the foot of the page. It stands behind everything,
+         faint, at the lower left of the screen, and stays there while the page scrolls over it; its seeds drift across the words. */
       @media (max-width: 1099px) {
-        .air { position: relative; display: block; height: 340px; margin-top: 24px; }
-        .page { padding-bottom: 0; }
-        .sky { display: none; }
-        .air { background: radial-gradient(circle 300px at 32% 40%, color-mix(in srgb, var(--tint) 60%, transparent), transparent); }
-        footer { position: relative; left: auto; width: min(100% - 48px, 600px); margin: 0 auto; padding-top: 24px; flex-direction: column; gap: 10px; }
+        .air { opacity: 0.5; }
+        .sky { background: radial-gradient(circle 44vh at 24% 72%, color-mix(in srgb, var(--tint) 62%, transparent), transparent); }
+        .page { padding-bottom: 44vh; }
+        footer { position: absolute; left: auto; right: 24px; bottom: auto; padding: 0; margin-top: -40px; }
       }
       @media (max-width: 420px) { nav { gap: 18px; } }
     </style>
@@ -316,7 +317,7 @@
           cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           inFlow = getComputedStyle(cv).position !== "fixed";
-          if (inFlow) { R = 74; ax = W * 0.32; ay = H * 0.4; bx = ax - 12; }
+          if (W < 1100) { R = Math.max(64, Math.min(104, W * 0.2)); ax = Math.max(R * 1.25, W * 0.24); ay = H * 0.7; bx = ax - 14; } // narrow: lower left of the screen
           else { var gutter = (W - 600) / 2; R = Math.min(128, gutter * 0.36); ax = gutter * 0.5; ay = H * 0.5; bx = ax - 22; }
         }
         // the general drift: its strength comes in long swells, and its direction wanders up and down as well as along
