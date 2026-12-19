@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
-Allow: /logs.html
-Allow: /resume.html
+Allow: /writing
+Allow: /resume
 Allow: /blog/
 
 Disallow: /assets/
