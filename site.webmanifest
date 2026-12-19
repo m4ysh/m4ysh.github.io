@@ -1,11 +1,19 @@
 {
-  "name": "Mayank Sharma // System Archive",
-  "short_name": "MS ARCHIVE",
+  "name": "Mayank Sharma",
+  "short_name": "Mayank",
   "icons": [
-    { "src": "android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "android-chrome-192x192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-512x512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#fbfaf5",
+  "background_color": "#fbfaf5",
   "display": "standalone"
 }
