@@ -231,7 +231,7 @@
         }
         readWind(); setInterval(readWind, 15 * 60 * 1000);
         var cv = document.querySelector(".air"), ctx = cv.getContext("2d");
-        var W = 0, H = 0, R = 110, ax = 0, ay = 0, bx = 0, inFlow = false, ink = null;
+        var W = 0, H = 0, R = 110, ax = 0, ay = 0, bx = 0, inFlow = false, ink = null, paper = "#fbfaf5";
         var N = 150, seeds = [], air = [], lean = 0, leanV = 0, nod = 0, nodV = 0, calm = 4;
         var rnd = function (a, b) { return a + Math.random() * (b - a); };
         for (var i = 0; i < N; i++) {
@@ -260,7 +260,7 @@
           return [Math.cos(h) * sp + ex * 20, Math.sin(h) * sp + ey * 20 + d.float];
         }
         function colour() {
-          if (!ink) { var c = getComputedStyle(root).getPropertyValue("--ink").trim(), m = c.match(/^#(..)(..)(..)$/); ink = m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)].join(",") : "17,26,46"; }
+          if (!ink) { paper = getComputedStyle(root).getPropertyValue("--bg").trim() || paper; var c = getComputedStyle(root).getPropertyValue("--ink").trim(), m = c.match(/^#(..)(..)(..)$/); ink = m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)].join(",") : "17,26,46"; }
           return ink;
         }
         // one seed: a hair-fine stalk from the seed itself out to a parachute of fine curved hairs
@@ -294,7 +294,7 @@
 
           // the stem: upright at the ground, most of the bend near the top, a pale hollow stalk with a darker edge
           var pts = [];
-          for (var k = 0; k <= 26; k++) { var u = k / 26; pts.push([bx + (hx - bx) * (u * u * (3 - 2 * u)) * (0.3 + 0.7 * u) + Math.sin(u * 3.1) * R * 0.05, H + 8 - (H + 8 - hy) * u, u]); }
+          for (var k = 0; k <= 26; k++) { var u = k / 26; pts.push([bx + (hx - bx) * (u * u * (3 - 2 * u)) * (0.3 + 0.7 * u) + Math.sin(u * 3.1) * R * 0.05, H + 8 - (H + 8 - (hy + R * 0.04)) * u, u]); }
           ctx.lineCap = "round"; ctx.lineJoin = "round";
           for (var pass = 0; pass < 2; pass++) {
             ctx.strokeStyle = "rgba(" + c + "," + (pass ? 0.45 : 0.14) + ")";
@@ -302,13 +302,6 @@
             ctx.beginPath();
             for (var k = 0; k < pts.length; k++) ctx[k ? "lineTo" : "moveTo"](pts[k][0] + (pass ? 1.3 : 0), pts[k][1]);
             ctx.stroke();
-          }
-          // the collar of small leaves folded back under the head
-          ctx.lineWidth = 1; ctx.strokeStyle = "rgba(" + c + ",.42)";
-          for (var e = -2; e <= 2; e++) {
-            if (!e) continue;
-            ctx.beginPath(); ctx.moveTo(hx, hy + R * 0.04);
-            ctx.quadraticCurveTo(hx + e * R * 0.07, hy + R * 0.07, hx + e * R * 0.075 + tilt * 8, hy + R * (0.16 + 0.03 * Math.abs(e))); ctx.stroke();
           }
 
           // turn every seed into where it is now, then draw the far ones first
@@ -327,7 +320,8 @@
             var s = order[i];
             if (!coreDrawn && s.pz > 0) { // the seed bed sits in the middle of the ball, between the far seeds and the near ones
               coreDrawn = true;
-              ctx.fillStyle = "rgba(" + c + ",.5)"; ctx.beginPath(); ctx.arc(hx, hy, R * 0.075, 0, 6.2832); ctx.fill();
+              ctx.fillStyle = paper; ctx.beginPath(); ctx.arc(hx, hy, R * 0.042, 0, 6.2832); ctx.fill();
+              ctx.fillStyle = "rgba(" + c + ",.72)"; ctx.beginPath(); ctx.arc(hx, hy, R * 0.042, 0, 6.2832); ctx.fill();
             }
             if (s.show < 1) s.show = Math.min(1, s.show + dt / 12);
             // the air leans on each seed a little, more on the ones broadside to it, and every seed lags the moving head
@@ -340,7 +334,7 @@
             var near = (s.pz + 1) / 2, sc = 0.86 + 0.26 * near;
             var flat = Math.sqrt(Math.max(0.02, 1 - s.pz * s.pz)), L = R * s.len * (0.3 + 0.7 * flat) * sc * ease;
             var a = (0.13 + 0.4 * near * near) * s.show, lw = 0.6 + 0.5 * near;
-            var sx = hx + Math.cos(ang) * R * 0.075 * ease, sy = hy + Math.sin(ang) * R * 0.075 * ease;
+            var sx = hx + Math.cos(ang) * R * 0.042 * ease, sy = hy + Math.sin(ang) * R * 0.042 * ease;
             seedShape(sx, sy, ang, L, a, s.fan * (0.75 + 0.25 * flat), sc, lw);
             s.sx = sx; s.sy = sy; s.ang = ang; s.L = L; s.a = a; s.sc = sc; s.lw = lw;
             if (s.loose > 0) { s.loose += dt / s.hold; if (s.loose >= 1) letGo(s, t); }

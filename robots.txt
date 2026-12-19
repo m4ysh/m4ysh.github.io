@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
 Allow: /logs.html
-Allow: /signals.html
 Allow: /resume.html
 Allow: /blog/
 
