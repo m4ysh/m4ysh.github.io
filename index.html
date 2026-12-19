@@ -169,11 +169,27 @@
           var apply = function () {
             root.dataset.theme = next; ink = null;
             if (still) setTimeout(function () { draw(t, 0); }, 0);
-            var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
-            if (c) c.content = next === "dark" ? "#0d1017" : "#fbfaf5";
-            if (k) k.content = next;
+            // tell the browser plainly what colour the page now is, so its own bars follow the switch without a reload:
+            // a fresh theme-colour tag (Safari reads a new tag more reliably than a changed one), the colour scheme,
+            // and the page colour written directly on the page and on the full-screen layer behind it
+            var col = next === "dark" ? "#0d1017" : "#fbfaf5";
+            var bars = function () {
+              var old = document.querySelector('meta[name="theme-color"]'), fresh = document.createElement("meta");
+              fresh.name = "theme-color"; fresh.content = col;
+              if (old) old.replaceWith(fresh); else document.head.appendChild(fresh);
+              var k = document.querySelector('meta[name="color-scheme"]'); if (k) k.content = next;
+              root.style.backgroundColor = col; document.body.style.backgroundColor = col;
+              var layer = document.querySelector(".air"); if (layer) layer.style.backgroundColor = col;
+            };
+            bars();
+            again = bars;
           };
-          if (document.startViewTransition && !still) document.startViewTransition(apply); else apply();
+          var again = null;
+          // the switch cross-fades; once the fade is over the colour is stated once more, because a browser that
+          // sampled the page mid-fade would otherwise keep the old colour on its bars
+          if (document.startViewTransition && !still) { var vt = document.startViewTransition(apply); (vt.finished || Promise.resolve()).then(function () { if (again) again(); }, function () { if (again) again(); }); }
+          else apply();
+          setTimeout(function () { if (again) again(); }, 900);
           try { localStorage.setItem("theme", next); } catch (e) {}
         });
 

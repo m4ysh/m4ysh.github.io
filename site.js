@@ -6,12 +6,23 @@
     var next = root.dataset.theme === "dark" ? "light" : "dark";
     var apply = function () {
       root.dataset.theme = next;
-      var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
-      if (c) c.content = next === "dark" ? "#0d1017" : "#fbfaf5";
-      if (k) k.content = next;
+      // tell the browser plainly what colour the page now is, so its own bars follow the switch without a reload
+      var col = next === "dark" ? "#0d1017" : "#fbfaf5";
+      var bars = function () {
+        var old = document.querySelector('meta[name="theme-color"]'), fresh = document.createElement("meta");
+        fresh.name = "theme-color"; fresh.content = col;
+        if (old) old.replaceWith(fresh); else document.head.appendChild(fresh);
+        var k = document.querySelector('meta[name="color-scheme"]'); if (k) k.content = next;
+        root.style.backgroundColor = col; document.body.style.backgroundColor = col;
+      };
+      bars(); again = bars;
     };
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply);
-    else apply();
+    var again = null;
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var vt = document.startViewTransition(apply);
+      (vt.finished || Promise.resolve()).then(function () { if (again) again(); }, function () { if (again) again(); });
+    } else apply();
+    setTimeout(function () { if (again) again(); }, 900);
     try { localStorage.setItem("theme", next); } catch (e) {}
   });
 })();
