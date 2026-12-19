@@ -264,11 +264,14 @@
           if (document.hidden || big) return;
           var free = tiles.filter(function (t) { return !t._busy && !t.matches(":hover"); });
           if (free.length < 2) return;
-          var a = free.splice((Math.random() * free.length) | 0, 1)[0];
           var showing = tiles.map(function (t) { return t._p; });
           var spare = PICTURES.concat(EXTRA).filter(function (p) { return showing.indexOf(p) < 0; });
-          if (spare.length) fadeTo(a, spare[(Math.random() * spare.length) | 0]);
-          else { var b = free[(Math.random() * free.length) | 0], pa = a._p, pb = b._p; fadeTo(a, pb); setTimeout(function () { fadeTo(b, pa); }, 1100); }
+          var pick = function (list) { return list.splice((Math.random() * list.length) | 0, 1)[0]; };
+          if (spare.length) {
+            // two or three frames change together, each a beat after the last
+            var n = Math.min(2 + ((Math.random() * 2) | 0), free.length, spare.length);
+            for (var k = 0; k < n; k++) (function (t, p, wait) { t._busy = true; setTimeout(function () { fadeTo(t, p); }, wait); })(pick(free), pick(spare), k * 450);
+          } else { var a = pick(free), b = pick(free), pa = a._p, pb = b._p; fadeTo(a, pb); setTimeout(function () { fadeTo(b, pa); }, 450); }
         }, 3000);
 
         /* ── the snake ───────────────────────────────────────
