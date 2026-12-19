@@ -5,7 +5,20 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noimageindex, noarchive" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mayank Sharma builds reinforcement learning environments and evals. Now at Plato." />
+    <meta name="description" content="I build worlds for AI agents to learn in, and the tests that catch what they actually learned." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mayank Sharma" />
+    <meta property="og:title" content="Mayank Sharma" />
+    <meta property="og:description" content="I build worlds for AI agents to learn in, and the tests that catch what they actually learned." />
+    <meta property="og:url" content="https://mayank.sh/" />
+    <meta property="og:image" content="https://mayank.sh/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@saymycodename" />
+    <meta name="twitter:title" content="Mayank Sharma" />
+    <meta name="twitter:description" content="I build worlds for AI agents to learn in, and the tests that catch what they actually learned." />
+    <meta name="twitter:image" content="https://mayank.sh/og.jpg" />
     <link rel="canonical" href="https://mayank.sh/" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#fbfaf5" />
@@ -64,7 +77,7 @@
       footer { position: fixed; z-index: 1; left: 28px; right: 28px; bottom: 0; padding: 0 0 22px; pointer-events: none;
         display: flex; justify-content: space-between; align-items: baseline; gap: 24px; font-size: 17px; }
       /* on a desktop window the whole page fits on one screen, so nothing scrolls: the photographs give up height first */
-      @media (min-width: 1100px) and (min-height: 700px) { html, body { height: 100%; overflow: hidden; } }
+      @media (min-width: 1100px) and (min-height: 700px) { html, body { height: 100%; overflow: hidden; } .sheet { max-height: calc(100svh - 530px); } }
       header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
       h1 { font: 500 21px/1.5 "EB Garamond", "Iowan Old Style", Georgia, serif; color: var(--ink); }
       nav { display: flex; align-items: center; gap: 24px; font-size: 18px; color: var(--soft); }
@@ -86,7 +99,7 @@
       /* photographs: a contact sheet where no two neighbours match. one large, a few middling, a few small, and the seams never line up across it.
          it gives up size before the page ever needs to scroll. */
       .sheet { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 6px; aspect-ratio: 1.86;
-        width: clamp(280px, calc((100svh - 530px) * 1.86), 100%); margin-top: 34px; -webkit-user-select: none; user-select: none; }
+        width: 100%; min-height: 150px; margin-top: 34px; -webkit-user-select: none; user-select: none; }
       .sheet div { border-radius: 3px; background: var(--line) center / cover no-repeat; -webkit-user-drag: none; -webkit-touch-callout: none; transition: opacity 0.7s var(--ease); }
       @media (hover: hover) { .sheet:hover div { opacity: 0.45; } .sheet div:hover { opacity: 1; } }
       .sheet { position: relative; }
