@@ -33,10 +33,10 @@
     <style>
       /* A quiet page: a few paragraphs, some photographs, and a dandelion in a slow wind. */
       :root {
-        --bg: #fbfaf5; --ink: #111a2e; --text: #2c3549; --soft: #687083; --line: rgba(17, 26, 46, 0.26); --tint: var(--tint-light, #c4dcf8);
+        --bg: #fbfaf5; --ink: #111a2e; --text: #2c3549; --soft: #687083; --line: rgba(17, 26, 46, 0.26); --tint: var(--tint-light, #c4dcf8); --glow: 46%;
         --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
-      [data-theme="dark"] { --bg: #0d1017; --ink: #ecead9; --text: #b9bdc7; --soft: #7b8292; --line: rgba(236, 234, 217, 0.22); --tint: var(--tint-dark, #26405f); }
+      [data-theme="dark"] { --bg: #0d1017; --ink: #ecead9; --text: #b9bdc7; --soft: #7b8292; --line: rgba(236, 234, 217, 0.22); --tint: var(--tint-dark, #26405f); --glow: 64%; }
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html { background: var(--bg); color-scheme: light; -webkit-text-size-adjust: 100%; }
@@ -55,8 +55,12 @@
       .live svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
       .live:empty { opacity: 0; }
       /* the only colour on the page is a pool of soft light behind the flower, as if the sun sat low behind it */
-      .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none;
-        background: radial-gradient(circle min(64vh, 580px) at calc((50vw - 300px) / 2) 50%, color-mix(in srgb, var(--tint) 62%, transparent), transparent); }
+      .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; --at: calc((50vw - 300px) / 2) 50%; --size: min(74vh, 660px);
+        background: radial-gradient(circle var(--size) at var(--at), color-mix(in srgb, var(--tint) calc(var(--glow) * 1), transparent) 0%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.86), transparent) 14%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.66), transparent) 28%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.45), transparent) 43%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.27), transparent) 58%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.13), transparent) 72%, color-mix(in srgb, var(--tint) calc(var(--glow) * 0.045), transparent) 86%, transparent 100%); }
+      /* a very faint grain over the light, so the soft fade never shows as rings or steps */
+      .sky::after { content: ""; position: absolute; inset: 0; opacity: 0.07; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.1 -.1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
+        -webkit-mask-image: radial-gradient(circle var(--size) at var(--at), #000 0%, #000 55%, transparent 100%); mask-image: radial-gradient(circle var(--size) at var(--at), #000 0%, #000 55%, transparent 100%); }
+      [data-theme="dark"] .sky::after { opacity: 0.1; }
 
       /* the air: the dandelion and its seeds live here, behind the words */
       .air { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -112,7 +116,7 @@
          faint, at the lower left of the screen, and stays there while the page scrolls over it; its seeds drift across the words. */
       @media (max-width: 1099px) {
         .air { opacity: 0.5; }
-        .sky { background: radial-gradient(circle 30vh at 24% 66%, color-mix(in srgb, var(--tint) 62%, transparent), transparent); }
+        .sky { --at: 24% 78%; --size: 36vh; }
         .page { padding-bottom: 44vh; }
         footer { position: relative; left: auto; right: auto; width: min(100% - 48px, 600px); margin: -58px auto 0; padding: 0 0 26px; font-size: 15.5px; }
       }
@@ -335,7 +339,7 @@
           cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           inFlow = getComputedStyle(cv).position !== "fixed";
-          if (W < 1100) { R = Math.max(64, Math.min(104, W * 0.2)); ax = Math.max(R * 1.25, W * 0.24); ay = H * 0.7; bx = ax - 14; } // narrow: lower left of the screen
+          if (W < 1100) { R = Math.max(64, Math.min(104, W * 0.2)); ax = Math.max(R * 1.25, W * 0.24); ay = H * 0.78; bx = ax - 14; } // narrow: lower left of the screen
           else { var gutter = (W - 600) / 2; R = Math.min(128, gutter * 0.36); ax = gutter * 0.5; ay = H * 0.5; bx = ax - 22; }
         }
         // the general drift: its strength comes in long swells, and its direction wanders up and down as well as along
