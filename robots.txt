@@ -9,4 +9,4 @@ Disallow: /*.otf$
 Disallow: /*.woff$
 Disallow: /*.woff2$
 
-Sitemap: /sitemap.xml
+Sitemap: https://mayank.sh/sitemap.xml
