@@ -44,7 +44,6 @@
 
       /* the intro is set in Google Sans; the name, nav and footer stay in Garamond */
       .page > p { font: 400 17px/1.7 "Google Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
-      .quote { margin: 0; font-style: italic; color: var(--soft); }
       .live { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; color: var(--soft); font-feature-settings: "lnum"; transition: opacity 2s; }
       .live svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
       .live:empty { opacity: 0; }
@@ -58,7 +57,7 @@
       .page { position: relative; z-index: 1; width: min(100% - 48px, 600px); margin: 0 auto; padding: 30px 0 80px; }
       /* the footer stays put at the bottom of the window: the line on the left, the wind on the right */
       footer { position: fixed; z-index: 1; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100% - 48px, 600px); padding: 0 0 24px;
-        display: flex; justify-content: space-between; align-items: baseline; gap: 24px; font-size: 17px; }
+        display: flex; justify-content: flex-end; align-items: baseline; gap: 24px; font-size: 17px; }
       /* on a desktop window the whole page fits on one screen, so nothing scrolls: the photographs give up height first */
       @media (min-width: 1100px) and (min-height: 700px) { html, body { height: 100%; overflow: hidden; } }
       header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
@@ -143,7 +142,7 @@
     </div>
 
     <canvas class="air" aria-hidden="true"></canvas>
-    <footer><p class="quote">I'm not where I'm supposed to be, thank God I'm not where I used to be.</p><p class="live" aria-live="off"></p></footer>
+    <footer><p class="live" aria-live="off"></p></footer>
 
     <script>
       (function () {
