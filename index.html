@@ -87,6 +87,8 @@
       @media (hover: hover) { .sheet:hover div { opacity: 0.45; } .sheet div:hover { opacity: 1; } }
       .sheet { position: relative; }
       .sheet div { cursor: zoom-in; }
+      .sheet > div:not(.big) { position: relative; overflow: hidden; }
+      .sheet i { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity 1.9s var(--ease); }
       .sheet .snake { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); z-index: 1; pointer-events: none; transition: opacity 0.5s var(--ease); }
       .sheet.open .snake { opacity: 0; }
       .sheet .big { position: absolute; z-index: 2; opacity: 1 !important; cursor: zoom-out; transition: left 0.8s var(--ease), top 0.8s var(--ease), width 0.8s var(--ease), height 0.8s var(--ease); }
@@ -171,12 +173,14 @@
         /* ── photographs ─────────────────────────────────── */
         var sheet = document.querySelector(".sheet");
         // each photograph is painted as a background, not placed as an image, so the browser offers no "save image" for it
+        var tiles = [], ratio = {};
         PICTURES.forEach(function (p) {
           var t = document.createElement("div");
           t.setAttribute("role", "img"); t.setAttribute("aria-label", p[1]); t.style.gridArea = p[2];
           t.style.backgroundImage = 'url("' + p[0] + '")';
           t.tabIndex = 0;
-          var im = new Image(); im.onload = function () { t.dataset.r = im.naturalWidth / im.naturalHeight; }; im.src = p[0];
+          var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; if (t._p === p) t.dataset.r = ratio[p[0]]; }; im.src = p[0];
+          t._p = p; tiles.push(t);
           t.addEventListener("click", function (e) { e.stopPropagation(); grow(t); });
           t.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); grow(t); } });
           sheet.appendChild(t);
@@ -190,7 +194,7 @@
           var W = sheet.clientWidth, H = sheet.clientHeight, r = +t.dataset.r || t.offsetWidth / t.offsetHeight, w = Math.min(W, H * r), h = w / r;
           big = document.createElement("div"); big.className = "big"; from = t;
           big.setAttribute("role", "img"); big.setAttribute("aria-label", t.getAttribute("aria-label"));
-          big.style.backgroundImage = t.style.backgroundImage;
+          big.style.backgroundImage = 'url("' + t._p[0] + '")';
           put(big, rectOf(t)); sheet.appendChild(big);
           big.addEventListener("click", function (e) { e.stopPropagation(); shrink(); });
           big.offsetWidth; // let it take its starting place before it moves
@@ -206,6 +210,33 @@
         document.addEventListener("click", shrink);
         document.addEventListener("keydown", function (e) { if (e.key === "Escape") shrink(); });
         addEventListener("resize", function () { if (big) { big.remove(); big = null; sheet.classList.remove("open"); } });
+
+        /* ── the photographs change places ───────────────────
+           Every few seconds one frame fades to a different photograph. With more photographs than frames,
+           ones that are not showing come in; otherwise two frames trade. Nothing changes under your pointer
+           or while a photograph is open. Add more to EXTRA and they join the rotation. */
+        var EXTRA = [
+          // ["assets/photos/14.jpg", "What the photograph shows"],
+        ];
+        EXTRA.forEach(function (p) { var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; }; im.src = p[0]; });
+        function fadeTo(t, p) {
+          var layer = document.createElement("i");
+          layer.style.backgroundImage = 'url("' + p[0] + '")'; t.appendChild(layer);
+          layer.offsetWidth; layer.style.opacity = 1;
+          t._p = p; t.setAttribute("aria-label", p[1]);
+          if (ratio[p[0]]) t.dataset.r = ratio[p[0]]; else delete t.dataset.r;
+          setTimeout(function () { t.style.backgroundImage = layer.style.backgroundImage; layer.remove(); }, 2100);
+        }
+        if (!still) setInterval(function () {
+          if (document.hidden || big) return;
+          var free = tiles.filter(function (t) { return !t.matches(":hover") && !t.querySelector("i"); });
+          if (free.length < 2) return;
+          var a = free.splice((Math.random() * free.length) | 0, 1)[0];
+          var showing = tiles.map(function (t) { return t._p; });
+          var spare = PICTURES.concat(EXTRA).filter(function (p) { return showing.indexOf(p) < 0; });
+          if (spare.length) fadeTo(a, spare[(Math.random() * spare.length) | 0]);
+          else { var b = free[(Math.random() * free.length) | 0], pa = a._p; fadeTo(a, b._p); fadeTo(b, pa); }
+        }, 4200);
 
         /* ── the snake ───────────────────────────────────────
            A small snake lives in the gaps between the photographs. It plays the old game by itself:
