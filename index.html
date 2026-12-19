@@ -55,9 +55,9 @@
       .air { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 
       .page { position: relative; z-index: 1; width: min(100% - 48px, 600px); margin: 0 auto; padding: 30px 0 80px; }
-      /* the footer stays put at the bottom of the window: the line on the left, the wind on the right */
-      footer { position: fixed; z-index: 1; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100% - 48px, 600px); padding: 0 0 24px;
-        display: flex; justify-content: flex-end; align-items: baseline; gap: 24px; font-size: 17px; }
+      /* the wind reading stays put in the bottom left corner of the window, by the foot of the flower */
+      footer { position: fixed; z-index: 1; left: 28px; bottom: 0; padding: 0 0 22px;
+        display: flex; justify-content: flex-start; align-items: baseline; gap: 24px; font-size: 17px; }
       /* on a desktop window the whole page fits on one screen, so nothing scrolls: the photographs give up height first */
       @media (min-width: 1100px) and (min-height: 700px) { html, body { height: 100%; overflow: hidden; } }
       header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
@@ -106,7 +106,7 @@
         .page { padding-bottom: 0; }
         .sky { display: none; }
         .air { background: radial-gradient(circle 300px at 32% 40%, color-mix(in srgb, var(--tint) 60%, transparent), transparent); }
-        footer { position: relative; left: auto; transform: none; margin: 0 auto; padding-top: 24px; flex-direction: column; gap: 10px; }
+        footer { position: relative; left: auto; width: min(100% - 48px, 600px); margin: 0 auto; padding-top: 24px; flex-direction: column; gap: 10px; }
       }
       @media (max-width: 420px) { nav { gap: 18px; } }
     </style>
@@ -171,10 +171,30 @@
         /* ── photographs ─────────────────────────────────── */
         var sheet = document.querySelector(".sheet");
         // each photograph is painted as a background, not placed as an image, so the browser offers no "save image" for it
+        var EXTRA = [
+          ["assets/photos/14.jpg", "Old brick buildings behind clipped hedges"],
+          ["assets/photos/15.jpg", "A walkway under flowering trees"],
+          ["assets/photos/16.jpg", "An airport hall with a large sculpted head"],
+          ["assets/photos/17.jpg", "A round convention hall across the lawns"],
+          ["assets/photos/18.jpg", "A lobby with bronze horses on the wall"],
+          ["assets/photos/19.jpg", "Flags of many countries beside a fountain"],
+          ["assets/photos/20.jpg", "An auditorium with red seats during a talk"],
+          ["assets/photos/21.jpg", "A dancing Shiva statue against the setting sun"],
+          ["assets/photos/22.jpg", "An office building behind a palm tree"],
+          ["assets/photos/23.jpg", "A quantum computer on display"],
+          ["assets/photos/24.jpg", "A long moving walkway in a quiet corridor"],
+          ["assets/photos/25.jpg", "A glass office with a large letter G outside"],
+          ["assets/photos/26.jpg", "A full lecture hall seen from the back"]
+        ];
+        // every visit opens on a different ten: all the photographs are shuffled, and the first ten take the frames
+        var ALL = PICTURES.map(function (p) { return [p[0], p[1]]; }).concat(EXTRA);
+        for (var i = ALL.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, tmp = ALL[i]; ALL[i] = ALL[j]; ALL[j] = tmp; }
         var tiles = [], ratio = {};
-        PICTURES.forEach(function (p) {
+        ALL.slice(PICTURES.length).forEach(function (p) { var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; }; im.src = p[0]; });
+        PICTURES.forEach(function (slot, i) {
+          var p = ALL[i];
           var t = document.createElement("div");
-          t.setAttribute("role", "img"); t.setAttribute("aria-label", p[1]); t.style.gridArea = p[2];
+          t.setAttribute("role", "img"); t.setAttribute("aria-label", p[1]); t.style.gridArea = slot[2];
           var front = document.createElement("i"), back = document.createElement("i");
           front.style.backgroundImage = 'url("' + p[0] + '")'; front.style.opacity = 1;
           t.appendChild(back); t.appendChild(front); t._top = front; t._under = back;
@@ -214,23 +234,7 @@
         /* ── the photographs change places ───────────────────
            Every few seconds one frame fades to a different photograph. With more photographs than frames,
            ones that are not showing come in; otherwise two frames trade. Nothing changes under your pointer
-           or while a photograph is open. Add more to EXTRA and they join the rotation. */
-        var EXTRA = [
-          ["assets/photos/14.jpg", "Old brick buildings behind clipped hedges"],
-          ["assets/photos/15.jpg", "A walkway under flowering trees"],
-          ["assets/photos/16.jpg", "An airport hall with a large sculpted head"],
-          ["assets/photos/17.jpg", "A round convention hall across the lawns"],
-          ["assets/photos/18.jpg", "A lobby with bronze horses on the wall"],
-          ["assets/photos/19.jpg", "Flags of many countries beside a fountain"],
-          ["assets/photos/20.jpg", "An auditorium with red seats during a talk"],
-          ["assets/photos/21.jpg", "A dancing Shiva statue against the setting sun"],
-          ["assets/photos/22.jpg", "An office building behind a palm tree"],
-          ["assets/photos/23.jpg", "A quantum computer on display"],
-          ["assets/photos/24.jpg", "A long moving walkway in a quiet corridor"],
-          ["assets/photos/25.jpg", "A glass office with a large letter G outside"],
-          ["assets/photos/26.jpg", "A full lecture hall seen from the back"]
-        ];
-        EXTRA.forEach(function (p) { var im = new Image(); im.onload = function () { ratio[p[0]] = im.naturalWidth / im.naturalHeight; }; im.src = p[0]; });
+           or while a photograph is open. */
         // the new photograph is fully loaded first, then rises slowly over the old one, which stays solid underneath
         // until it is completely covered. So there is never a blink, a gap, or a moment where the paper shows through.
         function fadeTo(t, p) {
@@ -262,7 +266,7 @@
           var free = tiles.filter(function (t) { return !t._busy && !t.matches(":hover"); });
           if (free.length < 2) return;
           var showing = tiles.map(function (t) { return t._p; });
-          var spare = PICTURES.concat(EXTRA).filter(function (p) { return showing.indexOf(p) < 0; });
+          var spare = ALL.filter(function (p) { return showing.indexOf(p) < 0; });
           var pick = function (list) { return list.splice((Math.random() * list.length) | 0, 1)[0]; };
           if (spare.length) {
             // two or three frames change together, each a beat after the last
