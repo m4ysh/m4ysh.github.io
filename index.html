@@ -87,6 +87,8 @@
       @media (hover: hover) { .sheet:hover div { opacity: 0.45; } .sheet div:hover { opacity: 1; } }
       .sheet { position: relative; }
       .sheet div { cursor: zoom-in; }
+      .sheet .snake { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); z-index: 1; pointer-events: none; transition: opacity 0.5s var(--ease); }
+      .sheet.open .snake { opacity: 0; }
       .sheet .big { position: absolute; z-index: 2; opacity: 1 !important; cursor: zoom-out; transition: left 0.8s var(--ease), top 0.8s var(--ease), width 0.8s var(--ease), height 0.8s var(--ease); }
       .sheet.open div:not(.big) { opacity: 0 !important; pointer-events: none; }
       @media (prefers-reduced-motion: reduce) { .sheet .big { transition: none; } }
@@ -204,6 +206,108 @@
         document.addEventListener("click", shrink);
         document.addEventListener("keydown", function (e) { if (e.key === "Escape") shrink(); });
         addEventListener("resize", function () { if (big) { big.remove(); big = null; sheet.classList.remove("open"); } });
+
+        /* ── the snake ───────────────────────────────────────
+           A small snake lives in the gaps between the photographs. It plays the old game by itself:
+           food appears somewhere along the gaps, it finds a way there without crossing its own body,
+           eats, grows a little, and goes looking for the next one. */
+        (function () {
+          if (still) return;
+          var COLS = 12, ROWS = 6, GAP = 6, PAD = 6, SPEED = 44;
+          var cvs = document.createElement("canvas"); cvs.className = "snake"; cvs.setAttribute("aria-hidden", "true");
+          sheet.appendChild(cvs);
+          var g = cvs.getContext("2d"), W = 0, H = 0;
+          // which photograph covers each cell of the sheet
+          var owner = [];
+          for (var r = 0; r < ROWS; r++) owner.push(new Array(COLS).fill(-1));
+          PICTURES.forEach(function (p, i) {
+            var a = p[2].split("/").map(Number);
+            for (var r = a[0] - 1; r < a[2] - 1; r++) for (var c = a[1] - 1; c < a[3] - 1; c++) owner[r][c] = i;
+          });
+          // the gaps form a small street map: corners are the lattice points, streets run wherever two different photographs meet, plus the outer edge
+          var id = function (c, r) { return r * (COLS + 1) + c; }, adj = {};
+          function link(a, b) { (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); }
+          for (var r = 0; r <= ROWS; r++) for (var c = 0; c <= COLS; c++) {
+            if (r < ROWS && (c === 0 || c === COLS || owner[r][c - 1] !== owner[r][c])) link(id(c, r), id(c, r + 1));
+            if (c < COLS && (r === 0 || r === ROWS || owner[r - 1][c] !== owner[r][c])) link(id(c, r), id(c + 1, r));
+          }
+          var nodes = Object.keys(adj).map(Number);
+          function at(n) {
+            var c = n % (COLS + 1), r = (n - c) / (COLS + 1), w = (W - (COLS - 1) * GAP) / COLS, h = (H - (ROWS - 1) * GAP) / ROWS;
+            return [PAD + (c === 0 ? -GAP / 2 : c === COLS ? W + GAP / 2 : c * (w + GAP) - GAP / 2), PAD + (r === 0 ? -GAP / 2 : r === ROWS ? H + GAP / 2 : r * (h + GAP) - GAP / 2)];
+          }
+          function dist(a, b) { var p = at(a), q = at(b); return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]); }
+          function size() {
+            var dpr = Math.min(devicePixelRatio || 1, 2);
+            W = sheet.clientWidth; H = sheet.clientHeight;
+            cvs.width = Math.round((W + 2 * PAD) * dpr); cvs.height = Math.round((H + 2 * PAD) * dpr);
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          var trail = [nodes[(Math.random() * nodes.length) | 0]], next = null, prog = 0, route = [], food = -1, len = 70, ate = 0;
+          function body() { // the corners the body currently lies on
+            var out = {}, left = len - (next !== null ? prog * dist(trail[trail.length - 1], next) : 0);
+            for (var i = trail.length - 1; i >= 0 && left > 0; i--) { out[trail[i]] = 1; if (i > 0) left -= dist(trail[i], trail[i - 1]); }
+            return out;
+          }
+          function newFood() {
+            var b = body(), free = nodes.filter(function (n) { return !b[n]; });
+            food = free[(Math.random() * free.length) | 0];
+          }
+          function plan(avoid) { // shortest way to the food, going round the body when it can
+            var head = trail[trail.length - 1], prev = {}, q = [head], b = avoid ? body() : {};
+            prev[head] = -1;
+            while (q.length) {
+              var n = q.shift();
+              if (n === food) { var path = []; while (n !== head) { path.unshift(n); n = prev[n]; } return path; }
+              for (var k = 0; k < adj[n].length; k++) { var m = adj[n][k]; if (prev[m] === undefined && !b[m]) { prev[m] = n; q.push(m); } }
+            }
+            return avoid ? plan(false) : [];
+          }
+          function step(dt) {
+            if (next === null) {
+              if (!route.length) route = plan(true);
+              if (!route.length) { newFood(); return; }
+              next = route.shift(); prog = 0;
+            }
+            prog += (SPEED * dt) / Math.max(1, dist(trail[trail.length - 1], next));
+            if (prog >= 1) {
+              trail.push(next); next = null; prog = 0;
+              if (trail.length > 90) trail.shift();
+              if (trail[trail.length - 1] === food) { ate = 1; len = len > 300 ? 70 : len + 18; route = []; newFood(); }
+            }
+          }
+          function draw() {
+            g.clearRect(0, 0, W + 2 * PAD, H + 2 * PAD);
+            var c = colour(), head = at(trail[trail.length - 1]), pts, left = len;
+            if (next !== null) { var q = at(next), hp = [head[0] + (q[0] - head[0]) * prog, head[1] + (q[1] - head[1]) * prog]; pts = [hp, head]; left -= Math.abs(hp[0] - head[0]) + Math.abs(hp[1] - head[1]); }
+            else pts = [head];
+            for (var i = trail.length - 1; i > 0 && left > 0; i--) {
+              var a = at(trail[i]), b = at(trail[i - 1]), d = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+              if (d <= left) pts.push(b); else pts.push([a[0] + (b[0] - a[0]) * (left / d), a[1] + (b[1] - a[1]) * (left / d)]);
+              left -= d;
+            }
+            g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 2.6; g.strokeStyle = "rgba(" + c + ",.9)";
+            g.beginPath(); pts.forEach(function (p, i) { g[i ? "lineTo" : "moveTo"](p[0], p[1]); }); g.stroke();
+            g.fillStyle = "rgba(" + c + ",1)"; g.beginPath(); g.arc(pts[0][0], pts[0][1], 2.3, 0, 6.2832); g.fill();
+            if (food >= 0) {
+              var f = at(food); ate *= 0.94;
+              g.fillStyle = "#f08c4e"; g.beginPath(); g.arc(f[0], f[1], 2.5, 0, 6.2832); g.fill();
+            }
+          }
+          var last = 0, on = false;
+          function tick(now) {
+            if (document.hidden) { on = false; return; }
+            requestAnimationFrame(tick);
+            var dt = Math.min(0.05, (now - last) / 1000); last = now;
+            if (!sheet.classList.contains("open")) step(dt);
+            draw();
+          }
+          function go() { if (on) return; on = true; last = performance.now(); requestAnimationFrame(tick); }
+          size(); newFood();
+          go(); // the snake sets off
+          document.addEventListener("visibilitychange", go);
+          addEventListener("resize", function () { size(); draw(); });
+        })();
         ["contextmenu", "dragstart", "selectstart"].forEach(function (ev) { sheet.addEventListener(ev, function (e) { e.preventDefault(); }); });
 
         /* ── the dandelion ───────────────────────────────────
