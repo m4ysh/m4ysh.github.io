@@ -77,7 +77,17 @@ td:first-child { color: var(--ink); }
 .cv .k { color: var(--soft); }
 .cv .y { color: var(--soft); text-align: right; white-space: nowrap; font-feature-settings: "lnum"; }
 .cv .gap { grid-column: 1 / -1; height: 18px; }
-.cv b { display: block; font-weight: 600; color: var(--ink); }
+.cv .e p, .cv .e ul { margin: 0; }
+.cv .h { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.cv b { font-weight: 600; color: var(--ink); }
+.cv .r { font-style: italic; color: var(--soft); }
+.cv .d { color: var(--text); }
+/* only the first line of a row shares its line with the year, so what is under it can run the full width */
+.cv .e .d, .cv .e ul { margin-right: -100px; }
+.cv ul { list-style: none; padding: 0; margin-top: 6px !important; }
+.cv li { position: relative; padding-left: 18px; line-height: 1.45; }
+.cv li + li { margin-top: 6px; }
+.cv li::before { content: ""; position: absolute; left: 2px; top: 0.66em; width: 5px; height: 1px; background: var(--soft); }
 @media (max-width: 560px) {
   .cv { grid-template-columns: minmax(0, 1fr) auto; }
   .cv .k { grid-column: 1 / -1; margin-top: 14px; }
