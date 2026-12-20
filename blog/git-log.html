@@ -27,7 +27,7 @@
       (function () {
         var t = null;
         try { t = localStorage.getItem("theme"); } catch (e) {}
-        var th = t || "light";
+        var th = t || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         document.documentElement.dataset.theme = th;
         // the browser's own bars (status bar, toolbar, the area behind a pull) take the page's colour, so no odd strips show
         var c = document.querySelector('meta[name="theme-color"]'), k = document.querySelector('meta[name="color-scheme"]');
