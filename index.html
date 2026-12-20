@@ -70,7 +70,7 @@
       .live:empty { opacity: 0; }
 
       /* the flower's layer carries the page colour itself: plain paper in light, plain near-black in dark. No glow, no gradient. */
-      .air { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; background-color: var(--bg); }
+      .air { position: fixed; top: 0; left: 0; z-index: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; background-color: var(--bg); transform: translateZ(0); backface-visibility: hidden; }
 
       .page { position: relative; z-index: 1; width: min(100% - 48px, 600px); margin: 0 auto; padding: 30px 0 80px; }
       /* the wind reading stays put in the bottom left corner of the window, by the foot of the flower */
@@ -269,7 +269,7 @@
         }
         document.addEventListener("click", shrink);
         document.addEventListener("keydown", function (e) { if (e.key === "Escape") shrink(); });
-        addEventListener("resize", function () { if (big) { big.remove(); big = null; sheet.classList.remove("open"); } });
+        var lastW = innerWidth; addEventListener("resize", function () { if (innerWidth === lastW && innerWidth < 1100) return; lastW = innerWidth; if (big) { big.remove(); big = null; sheet.classList.remove("open"); } });
 
         /* ── the photographs change places ───────────────────
            The sheet never rests: a new frame starts fading to a different photograph every second or so, while the earlier fades are still under way. With more photographs than frames,
@@ -360,7 +360,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           inFlow = getComputedStyle(cv).position !== "fixed";
           narrow = W < 1100;
-          if (W < 1100) { R = Math.max(64, Math.min(104, W * 0.2)); ax = Math.max(R * 1.25, W * 0.24); ay = H * 0.78; bx = ax - 14; } // narrow: lower left of the screen
+          if (W < 1100) { R = Math.max(64, Math.min(104, W * 0.2)); ax = Math.max(R * 1.25, W * 0.24); ay = H * 0.74; bx = ax - 14; } // narrow: lower left of the screen
           else { var gutter = (W - 600) / 2; R = Math.min(128, gutter * 0.36); ax = gutter * 0.5; ay = H * 0.5; bx = ax - 22; }
         }
         // the general drift: its strength comes in long swells, and its direction wanders up and down as well as along
@@ -525,7 +525,7 @@
         start();
         document.addEventListener("visibilitychange", start);
         new IntersectionObserver(function (es) { seen = es[0].isIntersecting; start(); }).observe(cv);
-        var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { size(); draw(t, 0); }, 150); });
+        var rt, seenW = innerWidth; addEventListener("resize", function () { if (innerWidth === seenW && innerWidth < 1100) return; seenW = innerWidth; clearTimeout(rt); rt = setTimeout(function () { size(); draw(t, 0); }, 150); });
         // a breath: click or tap near the head and a handful of seeds loosen, a moment apart, and the head rocks back
         addEventListener("pointerdown", function (e) {
           var r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
